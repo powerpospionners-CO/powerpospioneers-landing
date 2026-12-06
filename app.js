@@ -62,3 +62,23 @@ document.getElementById('year').textContent = new Date().getFullYear();
   // Empieza el carrusel en la segunda tarjeta para que se vea inclinado a ambos lados.
   if (pista && tarjetas[1] && pista.scrollWidth > pista.clientWidth) pista.scrollLeft = tarjetas[1].offsetLeft - (pista.clientWidth - tarjetas[1].offsetWidth) / 2;
 })();
+
+// Encabezado compacto al bajar y menú del celular.
+(() => {
+  const header = document.querySelector('.header');
+  const boton = document.querySelector('.menu-boton');
+  if (!header) return;
+  const compactar = () => header.classList.toggle('compacta', scrollY > 12);
+  compactar();
+  addEventListener('scroll', compactar, { passive: true });
+  if (!boton) return;
+  const abrir = (si) => {
+    header.classList.toggle('menu-abierto', si);
+    boton.setAttribute('aria-expanded', String(si));
+    boton.setAttribute('aria-label', si ? 'Cerrar menú' : 'Abrir menú');
+  };
+  boton.addEventListener('click', () => abrir(boton.getAttribute('aria-expanded') !== 'true'));
+  header.querySelectorAll('nav a').forEach((a) => a.addEventListener('click', () => abrir(false)));
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') abrir(false); });
+  document.addEventListener('pointerdown', (e) => { if (!header.contains(e.target)) abrir(false); });
+})();
